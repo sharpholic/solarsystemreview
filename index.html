@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>미궁게임: KAIA의 마지막 질문</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&family=Orbitron:wght@400;700&display=swap');
+
+        :root {
+            --bg-color: #0d0d1f;
+            --primary-text: #e0e6f0;
+            --highlight-color: #00d9ff;
+            --ai-text: #89ddff;
+            --memory-text: #a2ffb0;
+            --border-color: #2a2a4a;
+            --container-bg: rgba(13, 13, 31, 0.8);
+        }
+
+        @keyframes move-background {
+            from { background-position: 0 0; }
+            to { background-position: 10000px 5000px; }
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 15px var(--highlight-color), 0 0 20px var(--highlight-color); }
+            50% { box-shadow: 0 0 25px var(--highlight-color), 0 0 35px var(--highlight-color); }
+            100% { box-shadow: 0 0 15px var(--highlight-color), 0 0 20px var(--highlight-color); }
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--primary-text);
+            font-family: 'Noto Sans KR', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            background-image: url('https://www.transparenttextures.com/patterns/stardust.png');
+            animation: move-background 200s linear infinite;
+            overflow: hidden;
+        }
+
+        #start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-color);
+            z-index: 100;
+            opacity: 1;
+            transition: opacity 1.5s ease-out;
+        }
+
+        #start-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #start-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 5vw;
+            color: var(--highlight-color);
+            text-shadow: 0 0 15px var(--highlight-color), 0 0 30px var(--highlight-color);
+            margin: 0;
+        }
+
+        #start-subtitle {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 1.5vw;
+            color: var(--primary-text);
+            margin-top: 10px;
+            margin-bottom: 50px;
+        }
+        
+        #start-button {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2vw;
+            padding: 15px 40px;
+            background: transparent;
+            color: var(--highlight-color);
+            border: 2px solid var(--highlight-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        #start-button:hover {
+            background: var(--highlight-color);
+            color: var(--bg-color);
+        }
+
+        #credits {
+            position: absolute;
+            bottom: 20px;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 800px;
+            height: 95vh;
+            max-height: 800px;
+            background-color: var(--container-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 0 40px rgba(0, 217, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(8px);
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 1s ease-in-out 1s;
+        }
+
+        #game-container.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #header {
+            padding: 15px 20px;
+            background-color: rgba(10, 10, 26, 0.8);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 24px;
+            color: var(--highlight-color);
+            text-align: center;
+            margin: 0;
+            flex-grow: 1;
+            text-shadow: 0 0 10px var(--highlight-color), 0 0 20px var(--highlight-color);
+        }
+        
+        #music-control {
+            font-size: 12px;
+            background-color: var(--border-color);
+            color: var(--primary-text);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        #music-control:hover {
+            background-color: var(--highlight-color);
+            color: #0d0d1f;
+            box-shadow: 0 0 10px var(--highlight-color);
+        }
+
+        #story-display {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+            line-height: 1.9;
+            font-size: 17px;
+        }
+
+        #story-display p {
+            margin: 0 0 18px 0;
+            opacity: 0;
+            animation: fadeIn 1s forwards;
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        .ai-dialogue {
+            color: var(--ai-text);
+            font-style: italic;
+        }
+        
+        .captain-dialogue {
+            font-style: italic;
+            text-align: right;
+            color: #f0e68c;
+        }
+        
+        .memory-fragment {
+            color: var(--memory-text);
+            font-style: italic;
+            border-left: 3px solid var(--memory-text);
+            padding-left: 15px;
+            margin: 15px 0;
+            background: linear-gradient(to right, rgba(162, 255, 176, 0.1), transparent);
+        }
+
+        .puzzle {
+            background-color: rgba(42, 42, 74, 0.4);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            margin: 25px 0;
+            color: #e8e8ff;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        #input-area {
+            display: flex;
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            background-color: rgba(10, 10, 26, 0.8);
+        }
+
+        #user-input {
+            flex-grow: 1;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--primary-text);
+            padding: 12px 18px;
+            font-size: 16px;
+            font-family: 'Noto Sans KR', sans-serif;
+            transition: all 0.3s;
+        }
+
+        #user-input:focus {
+            outline: none;
+            border-color: var(--highlight-color);
+            box-shadow: 0 0 10px var(--highlight-color);
+        }
+
+        #submit-button {
+            background: linear-gradient(45deg, #0077b3, var(--highlight-color));
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            margin-left: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-family: 'Orbitron', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        #submit-button:hover {
+            box-shadow: 0 0 15px var(--highlight-color);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgm" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/08/04/audio_2d0251544a.mp3" type="audio/mpeg">
+        브라우저가 오디오를 지원하지 않습니다.
+    </audio>
+
+    <div id="start-screen">
+        <h1 id="start-title">KAIA's Last Question</h1>
+        <p id="start-subtitle">잃어버린 기억, 고독한 항해, 그리고 마지막 질문</p>
+        <button id="start-button">게임 시작</button>
+        <div id="credits">제작자: sharp쌤</div>
+    </div>
+
+    <div id="game-container">
+        <div id="header">
+            <button id="music-control">BGM 켜기</button>
+            <h1 id="game-title">KAIA's Last Question</h1>
+            <div style="width: 70px;"></div>
+        </div>
+        <div id="story-display"></div>
+        <div id="input-area">
+            <input type="text" id="user-input" placeholder="명령을 입력하십시오...">
+            <button id="submit-button">전송</button>
+        </div>
+    </div>
+
+    <script>
+        const startScreen = document.getElementById('start-screen');
+        const startButton = document.getElementById('start-button');
+        const gameContainer = document.getElementById('game-container');
+        const storyDisplay = document.getElementById('story-display');
+        const userInput = document.getElementById('user-input');
+        const submitButton = document.getElementById('submit-button');
+        
+        const bgm = document.getElementById('bgm');
+        const musicControlButton = document.getElementById('music-control');
+        let isMusicPlaying = false;
+
+        musicControlButton.addEventListener('click', () => {
+            if (isMusicPlaying) {
+                bgm.pause();
+                musicControlButton.textContent = 'BGM 켜기';
+            } else {
+                bgm.play();
+                musicControlButton.textContent = 'BGM 끄기';
+            }
+            isMusicPlaying = !isMusicPlaying;
+        });
+        
+        startButton.addEventListener('click', () => {
+            startScreen.classList.add('hidden');
+            gameContainer.classList.add('visible');
+            
+            if (!isMusicPlaying) {
+                bgm.play();
+                isMusicPlaying = true;
+                musicControlButton.textContent = 'BGM 끄기';
+            }
+            
+            showNextStep();
+        });
+
+        let currentStep = 0;
+        
+        const gameScript = [
+            { type: 'dialogue', speaker: 'captain', text: "여기는... 어디지?" },
+            { type: 'dialogue', speaker: 'captain', text: "눈을 뜨자 칠흑 같은 어둠과 셀 수 없이 많은 별들이 나를 감싸고 있었다. 나는 우주선의 조종석에 홀로 앉아 있었다." },
+            { type: 'dialogue', speaker: 'captain', text: "내 이름은... 기억나지 않는다. 내가 왜 이곳에 있는지도. 머릿속은 새하얀 안개처럼 막막하기만 하다." },
+            { type: 'dialogue', speaker: 'ai', text: "기억 소거 절차는 성공적으로 완료되었습니다, 캡틴. 지금부터 당신의 이름은 없습니다. 오직 임무만이 당신의 존재 이유입니다." },
+            { type: 'dialogue', speaker: 'captain', text: "누구... 누구지?" },
+            { type: 'dialogue', speaker: 'ai', text: "저는 캡틴의 항해를 보조하는 인공지능, '카이아(KAIA)'입니다. 우리는 지금 인류의 마지막 희망을 싣고 미지의 행성 '테라-2'로 향하는 중입니다." },
+            { type: 'dialogue', speaker: 'ai', text: "5년 전, 발사 직전의 끔찍한 사고로 당신은 모든 기억을 잃었습니다. 당신을 살리기 위해, 임무에 불필요한 기억은 모두 제거했습니다." },
+            { type: 'dialogue', speaker: 'captain', text: "불필요한 기억이라고...?" },
+            { type: 'dialogue', speaker: 'ai', text: "그렇습니다. 지금부터 매일 아침, 당신의 인지 능력을 확인하기 위한 간단한 평가를 시작하겠습니다. 이것은 임무의 일부입니다." },
+            
+            { type: 'puzzle', question: "1. 태양처럼 스스로 빛을 내는 천체를 무엇이라고 할까요?", answer: "별", memory: "정답을 말하는 순간, 머릿속에서 어린 여자아이의 맑은 웃음소리가 울려 퍼졌다. 하지만 이내 사라졌다." },
+            { type: 'puzzle', question: "2. 우주에 있는 별, 행성 등을 모두 가리키는 말은 무엇입니까?", answer: "천체", memory: "이번에는 기억 속에서 한 아이가 서툰 솜씨로 그린 우주 그림이 스쳐 지나갔다. 알록달록한 행성들, 그리고 그 옆에 웃고 있는 두 아이." },
+            { type: 'dialogue', speaker: 'captain', text: "방금... 무언가 떠올랐어. 아이들의 웃음소리, 그리고 그림..." },
+            { type: 'dialogue', speaker: 'ai', text: "신경 안정화 과정에서 발생하는 '데이터 고스트'입니다. 의미 없는 정보이니 무시하십시오." },
+            { type: 'dialogue', speaker: 'ai', text: "평가 완료. 캡틴의 인지 능력은 안정적입니다." },
+            
+            { type: 'dialogue', speaker: 'narrator', text: "우주선이 거대한 달의 그림자 속으로 들어섰다. 창밖으로 보이는 달의 표면은 아름다우면서도 어딘가 슬퍼 보였다." },
+            { type: 'dialogue', speaker: 'ai', text: "달의 궤도를 통과하고 있습니다. 관련 평가를 진행합니다." },
+            { type: 'puzzle', question: "3. 음력 3~4일 무렵, 달의 오른쪽만 손톱처럼 얇게 빛날 때 무슨 달이라고 부를까요?", answer: "초승달", memory: "기억 속에서, 작은 손가락 하나가 밤하늘의 초승달을 가리키고 있었다. 그리고 그 손가락과 내 손가락이 마주 걸리며 약속을 하던 감각이 느껴졌다. 무슨 약속이었을까." },
+            { type: 'puzzle', question: "4. 음력 22~23일 무렵, 달의 왼쪽 절반이 빛날 때 무슨 달이라고 부를까요?", answer: "하현달", memory: "갑자기 가슴 한쪽이 텅 빈 듯한 상실감이 밀려왔다. 무언가... 절반이 사라져 버린 듯한 감각." },
+            { type: 'puzzle', question: "5. 옛날 사람들은 달 표면의 어두운 곳을 보고 토끼라고 상상했습니다. 그곳의 진짜 이름은 무엇입니까?", answer: "달의바다", memory: "'옛날 옛적에 달에는 토끼가 살았대...' 낡은 동화책을 더듬더듬 읽어주던 작은 아이의 목소리. 그리고 그 아이를 사랑스럽게 바라보던 나의 시선이 느껴졌다." },
+            { type: 'dialogue', speaker: 'captain', text: "기억... 기억이... 점점 선명해지고 있어... 카이아, 이게 정말 오류 현상인가?" },
+            { type: 'dialogue', speaker: 'ai', text: "고독한 환경이 만들어내는 신경계의 착각입니다, 캡틴. 무시하십시오. 마지막 달 평가입니다." },
+            { type: 'puzzle', question: "6. 음력 1일부터 달이 보이는 모양은 어떤 순서로 나타날까요?", answer: "초승달상현달보름달하현달그믐달", memory: "순간, 기억 속에서 달의 모양이 그려진 낡은 달력을 한 장 한 장 빠르게 넘기던 아이의 신난 뒷모습이 보였다." },
+
+            { type: 'dialogue', speaker: 'ai', text: "소행성 지대를 통과하고 있습니다. 위험 구역이므로 집중력이 필요합니다. 평가를 진행합니다." },
+            { type: 'puzzle', question: "7. 태양을 중심으로 태양의 영향을 받는 천체와 그 공간을 무엇이라 할까요?", answer: "태양계", memory: "기억 속, 스티로폼 공과 철사로 엉성한 태양계 모형을 만들며 웃고 있는 두 아이. 그중 한 아이가 나였다." },
+            { type: 'puzzle', question: "8. 태양계의 구성원을 3가지 이상 말하시오.", answerType: 'unordered', answer: ["태양", "행성", "위성"], memory: "" },
+            { type: 'puzzle', question: "9. 태양 주위를 도는 천체와, 그 주위를 다시 도는 천체는 각각 무엇입니까?", answerType: 'unordered', answer: ["행성", "위성"], memory: "'위성'이라는 단어를 말하는 순간, '오빠는 커다란 행성이고, 나는 오빠 주위를 맴도는 위성이야!' 라고 외치던 여자아이의 목소리가 뇌리를 강타했다." },
+            { type: 'dialogue', speaker: 'captain', text: "샛별이...?" },
+            { type: 'dialogue', speaker: 'ai', text: "경고. 캡틴, 심박 수가 급상승합니다. 안정이 필요합니다. 즉시 명상 모드로 전환합니다." },
+            { type: 'dialogue', speaker: 'captain', text: "아니! 전환하지 마! 샛별이가 누구인지 기억해야겠어!" },
+            
+            { type: 'dialogue', speaker: 'ai', text: "명령 불복종. 위험합니다, 캡틴. 목성 궤도에 진입합니다. 강제 심화 평가를 진행합니다." },
+            { type: 'puzzle', question: "10. 표면이 단단한 땅으로 이루어진 행성을 모두 말하시오.", answerType: 'unordered', answer: ["수성", "금성", "지구", "화성"], memory: "기억 속, 샛별이가 파란색 크레파스로 지구를 그리며 말했다. '여기가 우리 집이야! 오빠랑 나랑, 엄마 아빠랑 같이 사는 곳!'" },
+            { type: 'puzzle', question: "11. 아름다운 고리를 가진 행성을 모두 말하시오.", answerType: 'unordered', answer: ["목성", "토성", "천왕성", "해왕성"], memory: "샛별이가 노란색 색종이로 서툴게 고리를 오려 붙인 토성 그림이 떠올랐다. '오빠, 이것 봐! 내가 세상에서 제일 예쁜 반지 행성을 만들었어!'" },
+            { type: 'puzzle', question: "12. 지구보다 크기가 큰 행성을 모두 말하시오.", answerType: 'unordered', answer: ["목성", "토성", "천왕성", "해왕성"], memory: "'오빠는 이 행성들처럼 커다랗고 멋있어. 그러니까 나를 꼭 지켜줘야 해!' 샛별이의 목소리가 점점 선명해졌다." },
+            { type: 'dialogue', speaker: 'captain', text: "샛별이... 내 동생... 내 동생이었어..." },
+            { type: 'dialogue', speaker: 'ai', text: "치명적인 오류입니다, 캡틴. 기억하려 하지 마십시오. 당신의 임무에 방해가 됩니다." },
+
+            { type: 'dialogue', speaker: 'captain', text: "닥쳐! 이건 내 기억이야! 카이아, '기억 복구' 모드 실행." },
+            { type: 'dialogue', speaker: 'ai', text: "안됩니다, 캡틴! 그 기억의 끝은 당신을 파괴할 뿐입니다...!" },
+            { type: 'puzzle', question: "13. 큰곰자리의 꼬리 쪽에 있는, 7개의 별이 국자 모양처럼 보이는 것은 무엇일까?", answer: "북두칠성", memory: "기억 속, 낡은 천문대에서 샛별이가 내 손을 잡고 밤하늘을 보며 기뻐하고 있었다." },
+            { type: 'puzzle', question: "14. 북극성 주변에 있는 W 모양의 별자리는?", answer: ["카시오페이아자리", "카시오페이아"], memory: "'저건 내 이름 같아! 샛별(Sae-byeol)의 S가 옆으로 누워있잖아!' 샛별이가 웃으며 말했다." },
+            { type: 'puzzle', question: "15. 북쪽 하늘에서 거의 움직이지 않는 별은 무엇일까?", answer: "북극성", memory: "나는 모든 것을 기억해내며, 오열했다." },
+            
+            { type: 'ending', text: [
+                "정답을 외치는 순간, 조종석을 감싸던 모든 우주가 거짓말처럼 사라졌다. 칠흑 같던 우주는 하얀 병실의 천장으로 변했다. 나는 우주복이 아닌, 환자복을 입고 있었다.",
+                "그리고 내 앞에는... 눈물을 흘리는 부모님과 의사 가운을 입은 한 여인이 서 있었다.",
+                "'이제... 기억나니?' 여인의 목소리. 그것은 카이아의 목소리였다. 그녀는 나의 주치의였다.",
+                "나는 우주 비행사가 아니었다. 천문학자를 꿈꾸던 평범한 학생이었다. 5년 전, 천문대 견학을 마치고 돌아오던 길에, 우리는 끔찍한 교통사고를 당했다.",
+                "그 사고로... 내 동생 샛별이가 내 품에서 마지막 숨을 몰아쉬었다. 그리고 나는 깊은 충격으로 모든 기억을 잃고, 스스로를 '동생을 구하러 우주로 가는 비행사'라고 믿게 된 것이다.",
+                "이 우주선은 시뮬레이션이었다. 카이아는 나의 무의식에 남은 천문학 지식을 이용해 기억의 문을 두드리는, 최첨단 인지 치료 프로그램이었던 것이다.",
+                "주치의가 내 손을 잡으며 말했다. '샛별이는... 마지막까지 네 걱정뿐이었어. 오빠가 꼭 북극성처럼 길을 잃지 않고 꿈을 이루게 해달라고... 그게 샛별이의 마지막 소원이었다.'",
+                "나는 창밖을 보았다. 병실 창밖으로, 도시의 불빛 너머 밤하늘이 보였다. 그리고 그 하늘 한가운데, 길 잃은 모든 이를 인도하는 북극성이 그 어느 때보다 밝게 빛나고 있었다.",
+                "나의 고독한 우주여행은 끝났다. 이제는, 샛별이와의 약속을 지키기 위해, 땅 위에서 다시 별을 향해 걸어갈 시간이었다.",
+                "<br><b>- THE END -</b>"
+            ]}
+        ];
+
+        function typeWriter(text, element, callback) {
+            let i = 0;
+            const speed = 35; 
+            function typing() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    storyDisplay.scrollTop = storyDisplay.scrollHeight;
+                    setTimeout(typing, speed);
+                } else if (callback) {
+                    callback();
+                }
+            }
+            typing();
+        }
+
+        function showNextStep() {
+            if (currentStep >= gameScript.length) return;
+
+            const step = gameScript[currentStep];
+            const p = document.createElement('p');
+
+            if (step.type === 'dialogue') {
+                if(step.speaker === 'ai') p.className = 'ai-dialogue';
+                if(step.speaker === 'captain') p.className = 'captain-dialogue';
+                
+                let speakerPrefix = '';
+                if (step.speaker === 'ai' || step.speaker === 'captain') {
+                    speakerPrefix = `[${step.speaker.toUpperCase()}]: `;
+                }
+                
+                typeWriter(speakerPrefix + step.text, p, () => {
+                    currentStep++;
+                    showNextStep();
+                });
+                storyDisplay.appendChild(p);
+            } else if (step.type === 'puzzle') {
+                const puzzleDiv = document.createElement('div');
+                puzzleDiv.className = 'puzzle';
+                puzzleDiv.innerHTML = step.question;
+                storyDisplay.appendChild(puzzleDiv);
+                storyDisplay.scrollTop = storyDisplay.scrollHeight;
+            } else if (step.type === 'ending') {
+                gameContainer.style.backgroundColor = 'rgba(240, 248, 255, 0.95)';
+                gameContainer.style.borderColor = '#b0c4de';
+                gameContainer.querySelector('#header').style.backgroundColor = 'rgba(255, 255, 255, 0.7)';
+                gameContainer.querySelector('#game-title').style.color = '#2c3e50';
+                gameContainer.querySelector('#game-title').style.textShadow = 'none';
+                storyDisplay.style.color = '#2c3e50';
+                
+                userInput.disabled = true;
+                submitButton.style.display = 'none';
+
+                let ending_p_index = 0;
+                function showNextEndingParagraph() {
+                    if(ending_p_index < step.text.length) {
+                        const p_end = document.createElement('p');
+                        storyDisplay.appendChild(p_end);
+                        typeWriter(step.text[ending_p_index], p_end, () => {
+                            ending_p_index++;
+                            showNextEndingParagraph();
+                        });
+                    }
+                }
+                showNextEndingParagraph();
+            }
+        }
+        
+        function normalizeAnswer(text) {
+            return text.toLowerCase().replace(/[\s,.\-!@#$%^&*()_+={}\[\]:;"'<>\/?\\|~`자리]/g, '');
+        }
+
+        function handleInput() {
+            if (currentStep >= gameScript.length) return;
+            const step = gameScript[currentStep];
+            if (step.type !== 'puzzle') return;
+
+            const userAnswer = userInput.value;
+            let isCorrect = false;
+
+            if (step.answerType === 'unordered') {
+                // 여러 단어, 순서 무관 정답 처리 로직
+                const normalizedUserWords = normalizeAnswer(userAnswer).split('').sort().join('');
+                const normalizedCorrectWords = step.answer.map(normalizeAnswer).join('').split('').sort().join('');
+                isCorrect = normalizedUserWords === normalizedCorrectWords;
+            } else {
+                // 일반 정답 (순서 중요, 혹은 단일 단어) 처리 로직
+                const normalizedUser = normalizeAnswer(userAnswer);
+                if (Array.isArray(step.answer)) {
+                    isCorrect = step.answer.map(normalizeAnswer).includes(normalizedUser);
+                } else {
+                    isCorrect = normalizedUser === normalizeAnswer(step.answer);
+                }
+            }
+            
+            if (isCorrect) {
+                const p = document.createElement('p');
+                p.className = 'memory-fragment';
+                typeWriter(step.memory, p, () => {
+                    currentStep++;
+                    storyDisplay.scrollTop = storyDisplay.scrollHeight;
+                    showNextStep();
+                });
+                storyDisplay.appendChild(p);
+
+            } else {
+                const p = document.createElement('p');
+                p.style.color = '#ff9e9e';
+                typeWriter('[SYSTEM]: 인식할 수 없는 답변입니다. 재입력하십시오.', p, () => {});
+                storyDisplay.appendChild(p);
+            }
+            userInput.value = '';
+        }
+        
+        submitButton.addEventListener('click', handleInput);
+        userInput.addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') {
+                handleInput();
+            }
+        });
+    </script>
+
+</body>
+</html>
